@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoneNet — AI Fracture Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050a0f;
+      --bg2: #080e14;
+      --surface: #0d1520;
+      --surface2: #111c2a;
+      --border: rgba(82, 160, 255, 0.12);
+      --cyan: #00d4ff;
+      --cyan2: #0099cc;
+      --blue: #1a6fff;
+      --accent: #00ffb3;
+      --accent2: #00cc8e;
+      --warn: #ff6b35;
+      --text: #e8f4ff;
+      --text2: #8ab0cc;
+      --text3: #4a7090;
+      --font-display: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan2); border-radius: 2px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5vw;
+      height: 64px;
+      background: rgba(5, 10, 15, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    nav.scrolled { height: 54px; }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--cyan);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-cta {
+      background: var(--cyan);
+      color: var(--bg);
+      border: none;
+      padding: 0.5rem 1.3rem;
+      border-radius: 4px;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .nav-cta:hover { background: var(--accent); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: 120px 5vw 80px;
+      text-align: center;
+    }
+
+    /* animated grid bg */
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+    @keyframes gridPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* radial glow */
+    .hero-glow {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0,150,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* floating xray orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      animation: float linear infinite;
+    }
+    .orb1 { width: 300px; height: 300px; background: rgba(0,212,255,0.08); top: 10%; left: -5%; animation-duration: 20s; }
+    .orb2 { width: 200px; height: 200px; background: rgba(0,255,179,0.06); bottom: 20%; right: 5%; animation-duration: 15s; animation-delay: -5s; }
+    .orb3 { width: 150px; height: 150px; background: rgba(26,111,255,0.1); top: 40%; right: 10%; animation-duration: 25s; animation-delay: -10s; }
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0); }
+      33% { transform: translateY(-30px) translateX(15px); }
+      66% { transform: translateY(15px) translateX(-10px); }
+      100% { transform: translateY(0) translateX(0); }
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.3);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 2rem;
+      animation: fadeDown 0.8s ease both;
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.5); opacity: 0.7; }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7vw, 6.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      animation: fadeDown 0.9s 0.1s ease both;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--cyan);
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 1.5vw, 1.2rem);
+      color: var(--text2);
+      max-width: 680px;
+      margin: 0 auto 2.5rem;
+      font-weight: 300;
+      animation: fadeDown 1s 0.2s ease both;
+    }
+
+    .hero-stat-row {
+      display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+      margin-bottom: 3rem;
+      animation: fadeDown 1s 0.3s ease both;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .num {
+      font-family: var(--font-display);
+      font-size: 2.8rem;
+      color: var(--cyan);
+      line-height: 1;
+      display: block;
+    }
+    .hero-stat .lbl {
+      font-size: 0.78rem;
+      color: var(--text3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeDown 1s 0.4s ease both;
+    }
+    .btn-primary {
+      background: var(--cyan);
+      color: var(--bg);
+      border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 5px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: all 0.25s;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,255,0.3); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text2);
+      border: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      border-radius: 5px;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: all 0.25s;
+    }
+    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+
+    /* ── XRAY VISUALIZER ── */
+    .xray-demo {
+      margin-top: 5rem;
+      position: relative;
+      width: min(700px, 90vw);
+      margin-left: auto; margin-right: auto;
+      animation: fadeDown 1s 0.5s ease both;
+    }
+    .xray-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+    .xray-topbar {
+      background: var(--surface2);
+      padding: 0.75rem 1.2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .xray-dots { display: flex; gap: 6px; }
+    .xray-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .xray-dot:nth-child(1) { background: #ff5f57; }
+    .xray-dot:nth-child(2) { background: #febc2e; }
+    .xray-dot:nth-child(3) { background: #28c840; }
+    .xray-title { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text3); }
+    .xray-body {
+      padding: 2rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+      min-height: 280px;
+    }
+    .xray-img-area {
+      background: #000;
+      border-radius: 8px;
+      border: 1px solid rgba(0,212,255,0.2);
+      position: relative;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .xray-svg-bone { width: 100%; height: 200px; }
+
+    /* SVG bone illustration */
+    .xray-scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: scan 3s ease-in-out infinite;
+      top: 0;
+    }
+    @keyframes scan {
+      0% { top: 0%; opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .xray-results {
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .result-label {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: var(--text3);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .result-fracture {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--warn);
+      margin-bottom: 1rem;
+    }
+    .conf-bars { display: flex; flex-direction: column; gap: 0.4rem; }
+    .conf-row { display: flex; align-items: center; gap: 0.6rem; }
+    .conf-name { font-size: 0.7rem; color: var(--text2); font-family: var(--font-mono); width: 90px; text-align: right; }
+    .conf-bar-bg { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; }
+    .conf-bar { height: 100%; border-radius: 10px; animation: barIn 1.5s ease both; }
+    .conf-pct { font-size: 0.65rem; color: var(--text3); font-family: var(--font-mono); width: 36px; }
+    @keyframes barIn {
+      from { width: 0 !important; }
+    }
+
+    .result-badge {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(0,255,179,0.1);
+      border: 1px solid rgba(0,255,179,0.3);
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-top: 0.5rem;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 100px 5vw;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .section-full { max-width: none; }
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.75rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 0 0 40px;
+      height: 1px;
+      background: var(--cyan);
+      opacity: 0.4;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+    }
+    .section-title em { color: var(--cyan); font-style: italic; }
+    .section-body {
+      font-size: 1.05rem;
+      color: var(--text2);
+      max-width: 680px;
+      font-weight: 300;
+      line-height: 1.8;
+    }
+
+    /* ── PROBLEM ── */
+    #problem { position: relative; }
+    .problem-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+    }
+    .stat-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+    }
+    .stat-card:hover { transform: translateY(-4px); border-color: rgba(0,212,255,0.3); }
+    .stat-card .big {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      color: var(--cyan);
+      line-height: 1;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+    .stat-card .desc { font-size: 0.82rem; color: var(--text2); line-height: 1.5; }
+
+    .problem-visual {
+      position: relative;
+    }
+    .error-cascade {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .ec-header {
+      background: rgba(255,107,53,0.1);
+      border-bottom: 1px solid rgba(255,107,53,0.2);
+      padding: 0.75rem 1.2rem;
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--warn);
+    }
+    .ec-body { padding: 1.5rem; }
+    .ec-step {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: all 0.4s;
+    }
+    .ec-step.visible { opacity: 1; transform: translateX(0); }
+    .ec-step:last-child { border: none; }
+    .ec-num {
+      font-family: var(--font-mono); font-size: 0.7rem;
+      color: var(--warn); opacity: 0.6;
+      min-width: 20px; margin-top: 2px;
+    }
+    .ec-text { font-size: 0.85rem; color: var(--text2); line-height: 1.5; }
+    .ec-text strong { color: var(--text); font-weight: 600; }
+
+    /* ── SOLUTION ── */
+    #solution { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); max-width: none; padding: 100px 5vw; }
+    .sol-inner { max-width: 1200px; margin: 0 auto; }
+    .arch-diagram {
+      margin-top: 4rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem;
+    }
+    .arch-flow {
+      display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap;
+    }
+    .arch-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      text-align: center;
+      min-width: 130px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .arch-node:hover { border-color: var(--cyan); transform: translateY(-3px); }
+    .arch-node .node-icon { font-size: 1.5rem; margin-bottom: 0.4rem; display: block; }
+    .arch-node .node-label { font-size: 0.75rem; color: var(--text2); font-weight: 500; }
+    .arch-node .node-sub { font-size: 0.65rem; color: var(--text3); font-family: var(--font-mono); margin-top: 0.2rem; }
+    .arch-node.highlight { border-color: var(--cyan); background: rgba(0,212,255,0.06); }
+    .arch-node.highlight .node-label { color: var(--cyan); font-weight: 600; }
+    .arch-arrow {
+      color: var(--text3); font-size: 1.2rem;
+      padding: 0 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .feat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      transition: all 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feat-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 0;
+      background: linear-gradient(0deg, rgba(0,212,255,0.04), transparent);
+      transition: height 0.3s;
+    }
+    .feat-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-3px); }
+    .feat-card:hover::after { height: 100%; }
+    .feat-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+    .feat-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.6rem; }
+    .feat-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+
+    /* ── FRACTURE TYPES WHEEL ── */
+    .fracture-section {
+      margin-top: 5rem;
+    }
+    .fracture-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; margin-top: 2rem;
+    }
+    .fracture-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .fracture-pill:hover, .fracture-pill.active {
+      border-color: var(--cyan);
+      background: rgba(0,212,255,0.06);
+    }
+    .fracture-pill .fp-num {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      color: var(--text3); display: block; margin-bottom: 0.3rem;
+    }
+    .fracture-pill .fp-name { font-size: 0.8rem; font-weight: 600; color: var(--text); line-height: 1.3; }
+    .fracture-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-top: 1.5rem;
+      min-height: 100px;
+      transition: all 0.3s;
+    }
+    .fi-name { font-family: var(--font-display); font-size: 1.4rem; color: var(--cyan); margin-bottom: 0.5rem; }
+    .fi-desc { font-size: 0.9rem; color: var(--text2); line-height: 1.7; }
+
+    /* ── COMPARISON ── */
+    #comparison .comp-table-wrap {
+      overflow-x: auto; margin-top: 3rem;
+    }
+    .comp-table {
+      width: 100%; border-collapse: collapse; font-size: 0.9rem;
+    }
+    .comp-table th {
+      padding: 1rem 1.2rem;
+      text-align: left;
+      font-family: var(--font-mono); font-size: 0.7rem;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text3);
+      border-bottom: 1px solid var(--border);
+    }
+    .comp-table td {
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text2);
+      font-size: 0.88rem;
+    }
+    .comp-table tr.highlight-row { background: rgba(0,212,255,0.05); }
+    .comp-table tr.highlight-row td { color: var(--text); }
+    .comp-table tr:hover { background: rgba(255,255,255,0.02); }
+    .acc-bar-wrap { display: flex; align-items: center; gap: 0.8rem; }
+    .acc-bar-bg { width: 120px; height: 6px; background: rgba(255,255,255,0.06); border-radius: 10px; overflow: hidden; }
+    .acc-bar { height: 100%; border-radius: 10px; transition: width 1.5s ease; }
+    .acc-val { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); font-weight: 500; }
+    .crown { color: var(--warn); }
+
+    /* ── DEMO SECTION ── */
+    #demo { position: relative; }
+    .demo-inner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 3rem;
+    }
+    .demo-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+    .demo-tab {
+      padding: 1rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text3);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+      background: none; border-top: none; border-left: none; border-right: none;
+      font-family: var(--font-body);
+    }
+    .demo-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .demo-tab:hover { color: var(--text2); }
+    .demo-panel { padding: 2.5rem; display: none; }
+    .demo-panel.active { display: block; }
+
+    /* upload simulator */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 4rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .upload-zone:hover { border-color: var(--cyan); background: rgba(0,212,255,0.03); }
+    .upload-zone.dragging { border-color: var(--accent); background: rgba(0,255,179,0.05); }
+    .upload-icon { font-size: 3rem; display: block; margin-bottom: 1rem; }
+    .upload-text { font-size: 1rem; color: var(--text2); margin-bottom: 0.4rem; }
+    .upload-sub { font-size: 0.8rem; color: var(--text3); }
+    .demo-result { display: none; }
+    .demo-result.show { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+
+    .result-panel {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .rp-label { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.8rem; }
+    .rp-main { font-family: var(--font-display); font-size: 1.8rem; color: var(--warn); margin-bottom: 0.3rem; }
+    .rp-conf { font-size: 0.82rem; color: var(--text2); margin-bottom: 1.2rem; }
+    .rp-rec { background: rgba(0,255,179,0.08); border: 1px solid rgba(0,255,179,0.2); border-radius: 8px; padding: 1rem; font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+    .rp-rec strong { color: var(--accent); }
+
+    /* ── APPLICATIONS ── */
+    #applications .app-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+      margin-top: 3rem;
+    }
+    .app-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      position: relative; overflow: hidden;
+      transition: all 0.3s;
+    }
+    .app-card:hover { transform: translateY(-4px); border-color: rgba(0,212,255,0.25); }
+    .app-card .app-num {
+      font-family: var(--font-display); font-size: 4rem; color: rgba(0,212,255,0.06);
+      position: absolute; top: 0.5rem; right: 1rem;
+      line-height: 1;
+    }
+    .app-icon { font-size: 2rem; margin-bottom: 1rem; }
+    .app-title { font-size: 1.05rem; font-weight: 600; color: var(--text); margin-bottom: 0.6rem; }
+    .app-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+
+    /* ── LIMITATIONS ── */
+    .limit-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem;
+    }
+    .limit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex; gap: 1rem;
+    }
+    .limit-icon-wrap {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: rgba(255,107,53,0.1);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 1.1rem;
+    }
+    .limit-title { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+    .limit-desc { font-size: 0.82rem; color: var(--text2); line-height: 1.6; }
+
+    /* ── FUTURE ── */
+    .timeline { position: relative; margin-top: 3rem; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 18px; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(180deg, var(--cyan), transparent);
+    }
+    .tl-item {
+      display: flex; gap: 2rem; margin-bottom: 2.5rem;
+      opacity: 0; transform: translateX(-20px);
+      transition: all 0.5s;
+    }
+    .tl-item.visible { opacity: 1; transform: translateX(0); }
+    .tl-dot {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid var(--cyan);
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      position: relative; z-index: 1;
+    }
+    .tl-content {}
+    .tl-phase { font-family: var(--font-mono); font-size: 0.65rem; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.3rem; }
+    .tl-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; }
+    .tl-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+
+    /* ── CTA ── */
+    #cta {
+      background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(0,100,200,0.15) 0%, transparent 70%), var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      max-width: none; padding: 120px 5vw;
+      text-align: center;
+    }
+    .cta-inner { max-width: 700px; margin: 0 auto; }
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 1.1; letter-spacing: -0.03em;
+      margin-bottom: 1.2rem;
+    }
+    .cta-sub { font-size: 1.05rem; color: var(--text2); margin-bottom: 2.5rem; font-weight: 300; }
+    .cta-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+    .trust-row {
+      display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap;
+      margin-top: 3rem;
+    }
+    .trust-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text3); }
+    .trust-item svg { color: var(--accent); }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem 5vw;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo { font-family: var(--font-display); font-size: 1.1rem; color: var(--cyan); }
+    .footer-logo span { color: var(--accent); }
+    .footer-copy { font-size: 0.8rem; color: var(--text3); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { font-size: 0.8rem; color: var(--text3); text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── COUNTER ANIMATION ── */
+    .count-up { display: inline-block; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .problem-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .fracture-grid { grid-template-columns: repeat(2, 1fr); }
+      #applications .app-grid { grid-template-columns: 1fr 1fr; }
+      .limit-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .arch-flow { gap: 0.5rem; }
+      .arch-arrow { font-size: 0.9rem; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2.5rem; }
+      .features-grid { grid-template-columns: 1fr; }
+      #applications .app-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr; }
+      .fracture-grid { grid-template-columns: repeat(2, 1fr); }
+      .xray-body { grid-template-columns: 1fr; }
+      .demo-result.show { grid-template-columns: 1fr; }
+      .hero-stat-row { gap: 1.5rem; }
+    }
+
+    /* ── MISC ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(0,212,255,0.08);
+      border: 1px solid rgba(0,212,255,0.2);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      margin: 0.2rem;
+    }
+
+    /* loading overlay for demo */
+    .demo-loading {
+      display: none;
+      text-align: center;
+      padding: 3rem;
+    }
+    .demo-loading.show { display: block; }
+    .loading-dots { display: inline-flex; gap: 0.4rem; }
+    .loading-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--cyan);
+      animation: dotBounce 1.2s ease infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(1); opacity: 0.5; }
+      40% { transform: scale(1.5); opacity: 1; }
+    }
+    .loading-text { margin-top: 1rem; font-size: 0.85rem; color: var(--text2); font-family: var(--font-mono); }
+
+    /* ── ACCURACY RING ── */
+    .acc-ring-wrap {
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 3rem; gap: 3rem; flex-wrap: wrap;
+    }
+    .acc-ring {
+      position: relative;
+      width: 160px; height: 160px;
+    }
+    .acc-ring svg { transform: rotate(-90deg); }
+    .acc-ring-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .acc-ring-pct { font-family: var(--font-display); font-size: 2rem; color: var(--cyan); line-height: 1; }
+    .acc-ring-lbl { font-size: 0.65rem; color: var(--text3); font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 0.2rem; }
+    .ring-stats { display: flex; flex-direction: column; gap: 1rem; }
+    .ring-stat { display: flex; flex-direction: column; }
+    .ring-stat .rs-num { font-family: var(--font-display); font-size: 1.5rem; color: var(--accent); }
+    .ring-stat .rs-lbl { font-size: 0.75rem; color: var(--text3); }
+
+    /* scan line on hero xray */
+    .scan-active { animation: scan 3s ease-in-out infinite !important; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">Bone<span>Net</span></a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#comparison">Compare</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#applications">Applications</a></li>
+    <li><a href="https://github.com/VansikaJ/bonenet" class="nav-cta" style="color: black;">GitHub ↗</a></li>
+</nav>
+
+<!-- HERO -->
+<section class="hero section-full" style="padding-top:120px;">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="hero-badge">
+    <span class="badge-dot"></span>
+    AI-Powered Diagnostic Intelligence
+  </div>
+
+  <h1>Fracture Diagnosis<br>at <em>99.12%</em> Accuracy</h1>
+  <p class="hero-sub">BoneNet is a custom deep learning architecture that classifies bone fractures from X-ray images into 10 clinical categories — faster, cheaper, and more accurately than any benchmarked model.</p>
+
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <span class="num count-up" data-target="99.12" data-suffix="%">0%</span>
+      <span class="lbl">Model Accuracy</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num count-up" data-target="10" data-suffix="">0</span>
+      <span class="lbl">Fracture Types</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num count-up" data-target="20" data-suffix="">0</span>
+      <span class="lbl">Training Epochs</span>
+    </div>
+    <div class="hero-stat">
+      <span class="num count-up" data-target="8" data-suffix="+">0</span>
+      <span class="lbl">Models Outperformed</span>
+    </div>
+  </div>
+
+  <div class="hero-actions">
+    <a href="#demo" class="btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      Try Live Demo
+    </a>
+    <a href="#solution" class="btn-outline">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      How It Works
+    </a>
+  </div>
+
+  <!-- HERO DEMO WIDGET -->
+  <div class="xray-demo">
+    <div class="xray-frame">
+      <div class="xray-topbar">
+        <div class="xray-dots">
+          <div class="xray-dot"></div>
+          <div class="xray-dot"></div>
+          <div class="xray-dot"></div>
+        </div>
+        <span class="xray-title">BoneNet Analyzer — v2.0</span>
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--accent);">● LIVE</span>
+      </div>
+      <div class="xray-body">
+        <!-- bone xray visualization -->
+        <div class="xray-img-area">
+          <div class="xray-scan-line"></div>
+          <svg class="xray-svg-bone" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="boneGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#c8d8e8" stop-opacity="0.9"/>
+                <stop offset="60%" stop-color="#7898b0" stop-opacity="0.6"/>
+                <stop offset="100%" stop-color="#3a5a70" stop-opacity="0.3"/>
+              </radialGradient>
+              <filter id="xrayBlur">
+                <feGaussianBlur stdDeviation="0.5"/>
+              </filter>
+            </defs>
+            <!-- bone shaft -->
+            <ellipse cx="90" cy="110" rx="28" ry="80" fill="url(#boneGrad)" filter="url(#xrayBlur)" opacity="0.85"/>
+            <!-- proximal epiphysis -->
+            <ellipse cx="90" cy="35" rx="38" ry="22" fill="url(#boneGrad)" filter="url(#xrayBlur)" opacity="0.8"/>
+            <!-- distal epiphysis -->
+            <ellipse cx="90" cy="185" rx="35" ry="20" fill="url(#boneGrad)" filter="url(#xrayBlur)" opacity="0.8"/>
+            <!-- fracture line -->
+            <line x1="68" y1="115" x2="112" y2="127" stroke="#ff6b35" stroke-width="1.5" stroke-dasharray="3,2" opacity="0.9"/>
+            <line x1="75" y1="110" x2="105" y2="122" stroke="#ff9965" stroke-width="0.8" opacity="0.7"/>
+            <!-- highlight -->
+            <ellipse cx="78" cy="100" rx="8" ry="12" fill="rgba(255,107,53,0.15)" opacity="0.8"/>
+            <!-- cortex lines -->
+            <path d="M64,55 Q62,110 64,168" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+            <path d="M116,55 Q118,110 116,168" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+            <!-- label -->
+            <text x="90" y="215" text-anchor="middle" font-family="monospace" font-size="7" fill="rgba(0,212,255,0.6)">TIBIA_L — 2024-03</text>
+          </svg>
+        </div>
+        <!-- results panel -->
+        <div class="xray-results">
+          <div>
+            <div class="result-label">Detection Result</div>
+            <div class="result-fracture">Oblique Fracture</div>
+            <div class="conf-bars">
+              <div class="conf-row">
+                <span class="conf-name">Oblique</span>
+                <div class="conf-bar-bg"><div class="conf-bar" style="width:93%;background:linear-gradient(90deg,#ff6b35,#ff9965)"></div></div>
+                <span class="conf-pct">93.1%</span>
+              </div>
+              <div class="conf-row">
+                <span class="conf-name">Spiral</span>
+                <div class="conf-bar-bg"><div class="conf-bar" style="width:4%;background:#2a5070"></div></div>
+                <span class="conf-pct">4.2%</span>
+              </div>
+              <div class="conf-row">
+                <span class="conf-name">Hairline</span>
+                <div class="conf-bar-bg"><div class="conf-bar" style="width:2%;background:#1a3550"></div></div>
+                <span class="conf-pct">1.9%</span>
+              </div>
+              <div class="conf-row">
+                <span class="conf-name">Comminuted</span>
+                <div class="conf-bar-bg"><div class="conf-bar" style="width:0.8%;background:#122a3f"></div></div>
+                <span class="conf-pct">0.8%</span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="result-badge">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+              Confidence: 99.12% model — processed in 0.8s
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="problem-inner">
+    <div>
+      <div class="section-label reveal">01 — The Problem</div>
+      <h2 class="section-title reveal reveal-delay-1">Misdiagnosis is<br>Costing <em>Lives</em></h2>
+      <p class="section-body reveal reveal-delay-2">Bone fractures are among the most common musculoskeletal injuries worldwide. Yet diagnostic errors in radiological assessment remain alarmingly high — leading to delayed treatment, complications, and permanent disability.</p>
+
+      <div class="stat-grid">
+        <div class="stat-card reveal">
+          <span class="big">26M+</span>
+          <span class="desc">Fractures treated annually in the US alone. Emergency departments process millions of X-rays under extreme time pressure.</span>
+        </div>
+        <div class="stat-card reveal reveal-delay-1">
+          <span class="big">23%</span>
+          <span class="desc">Fractures missed on initial radiographic review. Hairline and stress fractures are frequently overlooked by fatigued clinicians.</span>
+        </div>
+        <div class="stat-card reveal reveal-delay-2">
+          <span class="big">$3.2B</span>
+          <span class="desc">Annual cost of misdiagnosed bone injuries in the US healthcare system, including repeat procedures and litigation.</span>
+        </div>
+        <div class="stat-card reveal reveal-delay-3">
+          <span class="big">72hrs</span>
+          <span class="desc">Average wait time for specialist radiology review in rural and underserved hospitals. Critical treatment windows missed.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="problem-visual reveal">
+      <div class="error-cascade">
+        <div class="ec-header">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Diagnostic Failure Chain — Current Manual Process
+        </div>
+        <div class="ec-body" id="errorSteps">
+          <div class="ec-step">
+            <span class="ec-num">01</span>
+            <span class="ec-text"><strong>Patient arrives at ER</strong> with suspected fracture. X-ray taken under rushed conditions.</span>
+          </div>
+          <div class="ec-step">
+            <span class="ec-num">02</span>
+            <span class="ec-text"><strong>Initial review by generalist</strong> who may lack subspecialty training in musculoskeletal radiology.</span>
+          </div>
+          <div class="ec-step">
+            <span class="ec-num">03</span>
+            <span class="ec-text"><strong>Hairline or atypical fracture missed</strong> — patient discharged with incorrect "no fracture" diagnosis.</span>
+          </div>
+          <div class="ec-step">
+            <span class="ec-num">04</span>
+            <span class="ec-text"><strong>Patient returns days later</strong> with worsening pain. Fracture displaced. Requires surgical intervention.</span>
+          </div>
+          <div class="ec-step">
+            <span class="ec-num">05</span>
+            <span class="ec-text"><strong>Outcome:</strong> Extended recovery, permanent damage risk, patient distress, and avoidable litigation costs.</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:1.5rem;">
+        <div class="tag">Developing nations: &lt;1 radiologist per 100,000</div>
+        <div class="tag">Nocturnal radiology error rate +35%</div>
+        <div class="tag">Average diagnostic time: 15-45 min</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SOLUTION -->
+<section id="solution" class="section-full">
+  <div class="sol-inner">
+    <div class="section-label reveal">02 — Proposed Solution</div>
+    <h2 class="section-title reveal reveal-delay-1">BoneNetV2 — <em>Custom</em><br>Deep Learning Architecture</h2>
+    <p class="section-body reveal reveal-delay-2">BoneNetV2 is not a fine-tuned off-the-shelf model. It is a purpose-built convolutional neural network designed from the ground up for radiological bone fracture classification — optimized for clinical accuracy, speed, and real-world deployment.</p>
+
+    <div class="acc-ring-wrap reveal">
+      <div class="acc-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="65" fill="none" stroke="rgba(0,212,255,0.08)" stroke-width="12"/>
+          <circle cx="80" cy="80" r="65" fill="none" stroke="url(#ringGrad)" stroke-width="12"
+            stroke-dasharray="408.4" stroke-dashoffset="3.7" stroke-linecap="round" class="ring-progress"/>
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#00ffb3"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="acc-ring-text">
+          <span class="acc-ring-pct">99.12</span>
+          <span style="font-size:0.8rem;color:var(--cyan)">%</span>
+          <span class="acc-ring-lbl">Accuracy</span>
+        </div>
+      </div>
+      <div class="ring-stats">
+        <div class="ring-stat">
+          <span class="rs-num">20</span>
+          <span class="rs-lbl">Training epochs only</span>
+        </div>
+        <div class="ring-stat">
+          <span class="rs-num">&lt;1s</span>
+          <span class="rs-lbl">Inference per image</span>
+        </div>
+        <div class="ring-stat">
+          <span class="rs-num">10</span>
+          <span class="rs-lbl">Fracture categories</span>
+        </div>
+      </div>
+      <div style="max-width:320px;">
+        <p style="font-size:0.9rem;color:var(--text2);line-height:1.8;">BoneNetV2 achieves state-of-the-art accuracy while training in just 20 epochs — a testament to its efficient architecture design, custom feature extraction layers, and domain-specific augmentation pipeline.</p>
+        <div style="margin-top:1rem;">
+          <div class="tag">FastAPI Backend</div>
+          <div class="tag">TensorFlow/Keras</div>
+          <div class="tag">React + Vite Frontend</div>
+          <div class="tag">Python 3.11</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARCHITECTURE -->
+    <div class="arch-diagram reveal">
+      <div class="section-label" style="margin-bottom:1.5rem;">System Architecture</div>
+      <div class="arch-flow">
+        <div class="arch-node">
+          <span class="node-icon">🖼️</span>
+          <div class="node-label">X-Ray Upload</div>
+          <div class="node-sub">DICOM / JPG / PNG</div>
+        </div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node">
+          <span class="node-icon">⚙️</span>
+          <div class="node-label">Preprocessing</div>
+          <div class="node-sub">Resize · Normalize</div>
+        </div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node highlight">
+          <span class="node-icon">🧠</span>
+          <div class="node-label">BoneNetV2</div>
+          <div class="node-sub">Custom CNN · TF</div>
+        </div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node">
+          <span class="node-icon">📊</span>
+          <div class="node-label">Softmax Output</div>
+          <div class="node-sub">10-class Probabilities</div>
+        </div>
+        <span class="arch-arrow">→</span>
+        <div class="arch-node">
+          <span class="node-icon">📋</span>
+          <div class="node-label">Clinical Report</div>
+          <div class="node-sub">JSON + UI Display</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURES -->
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <span class="feat-icon">🎯</span>
+        <div class="feat-title">Purpose-Built Architecture</div>
+        <div class="feat-desc">BoneNetV2 is not a fine-tuned ImageNet model. Every layer, kernel, and regularization choice was optimized specifically for radiographic bone texture and fracture pattern recognition.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-1">
+        <span class="feat-icon">⚡</span>
+        <div class="feat-title">Real-Time Inference</div>
+        <div class="feat-desc">Sub-second classification via FastAPI backend. Deployed locally or on cloud infrastructure with horizontal scaling support — ready for high-throughput hospital environments.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-2">
+        <span class="feat-icon">🔬</span>
+        <div class="feat-title">10-Category Classification</div>
+        <div class="feat-desc">Covers the full clinical spectrum: Avulsion, Comminuted, Dislocation, Greenstick, Hairline, Impacted, Longitudinal, Oblique, Pathological, and Spiral fractures.</div>
+      </div>
+      <div class="feat-card reveal">
+        <span class="feat-icon">🛡️</span>
+        <div class="feat-title">Clinician-Friendly UI</div>
+        <div class="feat-desc">React-based patient interface with confidence scores, probability visualization, and plain-language clinical summaries. Designed for emergency department workflows.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-1">
+        <span class="feat-icon">📡</span>
+        <div class="feat-title">REST API Ready</div>
+        <div class="feat-desc">FastAPI endpoints with Swagger documentation. Integrate BoneNet directly into existing hospital PACS/DICOM systems, EMR platforms, or teleradiology pipelines.</div>
+      </div>
+      <div class="feat-card reveal reveal-delay-2">
+        <span class="feat-icon">🌍</span>
+        <div class="feat-title">Low-Resource Deployment</div>
+        <div class="feat-desc">Optimized to run on standard GPU hardware or CPU-only environments, making it viable for rural clinics and developing-nation healthcare infrastructure.</div>
+      </div>
+    </div>
+
+    <!-- FRACTURE TYPES -->
+    <div class="fracture-section reveal">
+      <div class="section-label">Fracture Classification Capability</div>
+      <h3 class="section-title" style="font-size:clamp(1.5rem,3vw,2.2rem);">10 Clinical <em>Fracture Types</em></h3>
+      <div class="fracture-grid" id="fractureGrid"></div>
+      <div class="fracture-info" id="fractureInfo">
+        <div class="fi-name">Click a fracture type to learn more</div>
+        <div class="fi-desc">BoneNetV2 classifies X-ray images into 10 distinct fracture categories with clinical precision. Each type has specific visual characteristics that the model has learned to detect.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMPARISON -->
+<section id="comparison">
+  <div class="section-label reveal">03 — Model Comparison</div>
+  <h2 class="section-title reveal reveal-delay-1">Outperforming Every<br><em>Transfer Learning</em> Baseline</h2>
+  <p class="section-body reveal reveal-delay-2">We benchmarked BoneNetV2 against 8 state-of-the-art transfer learning architectures on the same dataset. The results are unambiguous — our custom architecture achieves superior performance with fewer training resources.</p>
+
+  <div class="comp-table-wrap reveal">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Architecture Type</th>
+          <th>Accuracy</th>
+          <th>Relative Performance</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="compTableBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="section-label reveal">04 — Interactive Demo</div>
+  <h2 class="section-title reveal reveal-delay-1">See <em>BoneNet</em> in Action</h2>
+  <p class="section-body reveal reveal-delay-2">Experience a simulated walkthrough of the BoneNet analysis pipeline. Upload an X-ray sample or use our preset examples to see how the model processes and classifies fractures in real-time.</p>
+
+  <div class="demo-inner reveal">
+    <div class="demo-tabs">
+      <button class="demo-tab active" onclick="switchTab(this,'upload')">📤 Upload X-Ray</button>
+      <button class="demo-tab" onclick="switchTab(this,'preset')">🔬 Preset Examples</button>
+      <button class="demo-tab" onclick="switchTab(this,'api')">⚡ API Explorer</button>
+    </div>
+
+    <div id="tab-upload" class="demo-panel active">
+      <div class="upload-zone" id="uploadZone" onclick="simulateUpload()">
+        <div id="uploadPrompt">
+          <span class="upload-icon">🦴</span>
+          <div class="upload-text">Drop X-ray image here or click to upload</div>
+          <div class="upload-sub">Supports JPEG, PNG, DICOM — Max 10MB</div>
+          <br>
+          <button class="btn-primary" style="margin-top:1rem;" onclick="event.stopPropagation();simulateUpload()">Choose File</button>
+        </div>
+      </div>
+      <div class="demo-loading" id="demoLoading">
+        <div class="loading-dots">
+          <div class="loading-dot"></div>
+          <div class="loading-dot"></div>
+          <div class="loading-dot"></div>
+        </div>
+        <div class="loading-text" id="loadingText">Preprocessing image...</div>
+      </div>
+      <div class="demo-result" id="demoResult">
+        <div class="result-panel">
+          <div class="rp-label">Primary Classification</div>
+          <div class="rp-main" id="resultType">Hairline Fracture</div>
+          <div class="rp-conf" id="resultConf">Confidence: 97.4% — BoneNetV2</div>
+          <div class="conf-bars" id="resultBars"></div>
+        </div>
+        <div class="result-panel">
+          <div class="rp-label">Clinical Insight</div>
+          <div class="rp-rec" id="resultRec">
+            <strong>Hairline Fracture Detected</strong><br><br>
+            A thin crack in the bone structure that may not be immediately apparent on standard X-ray. Commonly seen in athletes and high-activity individuals. Recommend: weight-bearing restriction, follow-up MRI if symptoms persist beyond 72 hours. Orthopedic referral advised.
+          </div>
+          <div style="margin-top:1rem;font-size:0.75rem;color:var(--text3);font-family:var(--font-mono);">
+            ⚠️ This is a simulated demo. Always consult a qualified radiologist.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-preset" class="demo-panel">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;" id="presetGrid"></div>
+    </div>
+
+    <div id="tab-api" class="demo-panel">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;">
+        <div>
+          <div class="rp-label" style="margin-bottom:1rem;">Sample API Request</div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;font-family:var(--font-mono);font-size:0.75rem;color:var(--text2);line-height:1.8;overflow:auto;">
+<span style="color:#569cd6">POST</span> <span style="color:var(--accent)">http://127.0.0.1:8000/predict</span><br>
+<span style="color:var(--text3)">Content-Type: multipart/form-data</span><br><br>
+<span style="color:var(--text3)">Body:</span><br>
+<span style="color:var(--cyan)">  file</span>: <span style="color:#ce9178">&lt;xray_image.jpg&gt;</span>
+          </div>
+          <div style="margin-top:1rem;" class="rp-label">Available Endpoints</div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.2rem;font-family:var(--font-mono);font-size:0.73rem;color:var(--text2);line-height:2;">
+            <span style="color:var(--accent)">POST</span> /predict — Classify fracture<br>
+            <span style="color:#569cd6">GET</span>  /health — Health check<br>
+            <span style="color:#569cd6">GET</span>  /docs — Swagger UI<br>
+            <span style="color:#569cd6">GET</span>  /classes — List fracture types
+          </div>
+        </div>
+        <div>
+          <div class="rp-label" style="margin-bottom:1rem;">Sample API Response</div>
+          <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;font-family:var(--font-mono);font-size:0.73rem;color:var(--text2);line-height:1.9;overflow:auto;">
+{<br>
+&nbsp;&nbsp;<span style="color:var(--cyan)">"prediction"</span>: <span style="color:#ce9178">"Hairline Fracture"</span>,<br>
+&nbsp;&nbsp;<span style="color:var(--cyan)">"confidence"</span>: <span style="color:#b5cea8">0.974</span>,<br>
+&nbsp;&nbsp;<span style="color:var(--cyan)">"probabilities"</span>: {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--cyan)">"Hairline Fracture"</span>: <span style="color:#b5cea8">0.974</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--cyan)">"Stress Fracture"</span>: <span style="color:#b5cea8">0.018</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--cyan)">"Oblique"</span>: <span style="color:#b5cea8">0.005</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--cyan)">"..."</span>: <span style="color:#b5cea8">0.003</span><br>
+&nbsp;&nbsp;},<br>
+&nbsp;&nbsp;<span style="color:var(--cyan)">"processing_ms"</span>: <span style="color:#b5cea8">823</span><br>
+}
+          </div>
+          <div style="margin-top:1rem;font-size:0.78rem;color:var(--text2);">The API is built with FastAPI and runs at <code style="font-family:var(--font-mono);color:var(--cyan);font-size:0.72rem;">http://127.0.0.1:8000</code>. Full Swagger documentation available at <code style="font-family:var(--font-mono);color:var(--cyan);font-size:0.72rem;">/docs</code>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- APPLICATIONS -->
+<section id="applications">
+  <div class="section-label reveal">05 — Real-World Applications</div>
+  <h2 class="section-title reveal reveal-delay-1">Where <em>BoneNet</em><br>Makes the Difference</h2>
+  <p class="section-body reveal reveal-delay-2">From emergency departments to remote field clinics, BoneNet is deployable wherever X-ray imaging exists. Its API-first design enables integration into any existing healthcare workflow.</p>
+
+  <div class="app-grid">
+    <div class="app-card reveal">
+      <div class="app-num">01</div>
+      <div class="app-icon">🏥</div>
+      <div class="app-title">Emergency Departments</div>
+      <div class="app-desc">Triage support for overnight and weekend shifts when specialist radiology coverage is limited. Flags critical fractures immediately so clinicians can prioritize care.</div>
+    </div>
+    <div class="app-card reveal reveal-delay-1">
+      <div class="app-num">02</div>
+      <div class="app-icon">🌾</div>
+      <div class="app-title">Rural & Remote Clinics</div>
+      <div class="app-desc">Works on standard hardware without internet if needed. Brings specialist-level diagnostic capability to areas where orthopedic radiologists are months away.</div>
+    </div>
+    <div class="app-card reveal reveal-delay-2">
+      <div class="app-num">03</div>
+      <div class="app-icon">📱</div>
+      <div class="app-title">Teleradiology Platforms</div>
+      <div class="app-desc">Integrates as a pre-screening layer for teleradiology services — triaging incoming images and routing urgent cases to on-call specialists first.</div>
+    </div>
+    <div class="app-card reveal">
+      <div class="app-num">04</div>
+      <div class="app-icon">🏋️</div>
+      <div class="app-title">Sports Medicine</div>
+      <div class="app-desc">Rapid assessment of athlete injuries on-site or at sports clinics. Stress fractures and hairline fractures that are commonly missed get flagged immediately.</div>
+    </div>
+    <div class="app-card reveal reveal-delay-1">
+      <div class="app-num">05</div>
+      <div class="app-icon">🎓</div>
+      <div class="app-title">Medical Education</div>
+      <div class="app-desc">Train medical students and residents by exposing them to correctly classified X-ray libraries. BoneNet serves as an educational reference tool for radiology training programs.</div>
+    </div>
+    <div class="app-card reveal reveal-delay-2">
+      <div class="app-num">06</div>
+      <div class="app-icon">🔭</div>
+      <div class="app-title">Research & Clinical Trials</div>
+      <div class="app-desc">Automated batch classification of large radiological datasets for epidemiological research, fracture incidence studies, and treatment outcome analysis.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LIMITATIONS -->
+<section id="limitations">
+  <div class="section-label reveal">06 — Honest Limitations</div>
+  <h2 class="section-title reveal reveal-delay-1">What BoneNet<br><em>Doesn't</em> Replace</h2>
+  <p class="section-body reveal reveal-delay-2">We believe in transparent AI deployment. BoneNet is a decision-support tool — it augments clinical judgment, it does not replace it. Here is an honest assessment of current limitations.</p>
+
+  <div class="limit-grid">
+    <div class="limit-card reveal">
+      <div class="limit-icon-wrap">⚠️</div>
+      <div>
+        <div class="limit-title">Not FDA Cleared (Yet)</div>
+        <div class="limit-desc">BoneNet is currently a research-grade diagnostic aid. Clinical deployment requires regulatory approval. In-progress validation studies are targeting FDA 510(k) submission.</div>
+      </div>
+    </div>
+    <div class="limit-card reveal reveal-delay-1">
+      <div class="limit-icon-wrap">🔭</div>
+      <div>
+        <div class="limit-title">Single Modality Input</div>
+        <div class="limit-desc">Currently processes standard X-ray images only. CT scans, MRI, and 3D imaging formats are not yet supported but are on the development roadmap.</div>
+      </div>
+    </div>
+    <div class="limit-card reveal reveal-delay-2">
+      <div class="limit-icon-wrap">📦</div>
+      <div>
+        <div class="limit-title">Dataset Scope</div>
+        <div class="limit-desc">Trained on the Bone Break Classification dataset. Performance may vary on images from different X-ray machines, patient demographics, or imaging protocols not represented in training data.</div>
+      </div>
+    </div>
+    <div class="limit-card reveal reveal-delay-3">
+      <div class="limit-icon-wrap">👨‍⚕️</div>
+      <div>
+        <div class="limit-title">No Radiologist Replacement</div>
+        <div class="limit-desc">BoneNet provides classification support. Complex pathological fractures, systemic bone disease, and multi-trauma cases still require experienced radiological interpretation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FUTURE -->
+<section id="future">
+  <div class="section-label reveal">07 — Future Roadmap</div>
+  <h2 class="section-title reveal reveal-delay-1">Where We're<br><em>Headed</em></h2>
+  <p class="section-body reveal reveal-delay-2">BoneNet is version 2. The roadmap extends toward a comprehensive AI radiology assistant with explainability, multimodal inputs, and regulatory clearance.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">Q3</div>
+      <div class="tl-content">
+        <div class="tl-phase">Phase 1 — 2025</div>
+        <div class="tl-title">Grad-CAM Heatmap Explainability</div>
+        <div class="tl-desc">Overlay visual saliency maps on X-rays to show clinicians exactly which regions the model focused on — building trust and enabling oversight in clinical settings.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Q4</div>
+      <div class="tl-content">
+        <div class="tl-phase">Phase 2 — 2025</div>
+        <div class="tl-title">DICOM Integration & PACS Compatibility</div>
+        <div class="tl-desc">Native support for DICOM format and direct integration with major Picture Archiving and Communication Systems (PACS) used in hospitals worldwide.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Q1</div>
+      <div class="tl-content">
+        <div class="tl-phase">Phase 3 — 2026</div>
+        <div class="tl-title">CT & MRI Modality Support</div>
+        <div class="tl-desc">Extend BoneNet to handle 3D volumetric imaging data from CT and MRI scanners. New architecture branches for multi-planar reconstruction analysis.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Q2</div>
+      <div class="tl-content">
+        <div class="tl-phase">Phase 4 — 2026</div>
+        <div class="tl-title">FDA 510(k) Clearance Submission</div>
+        <div class="tl-desc">Prospective clinical validation study, regulatory dossier preparation, and submission for FDA clearance as a Class II computer-aided detection device.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">Q3</div>
+      <div class="tl-content">
+        <div class="tl-phase">Phase 5 — 2026</div>
+        <div class="tl-title">Hospital Partner Network</div>
+        <div class="tl-desc">Expand BoneNet deployment through formal hospital partnerships, EMR integrations, and a SaaS subscription model for healthcare institutions of all sizes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONCLUSION / CTA -->
+<section id="cta" class="section-full">
+  <div class="cta-inner">
+    <div class="section-label" style="justify-content:center;" >08 — Get Involved</div>
+    <h2 class="cta-title">The Bones Are<br><em>Speaking.</em> We Listen.</h2>
+    <p class="cta-sub">BoneNet is ready for pilot deployment. Whether you're a hospital administrator, radiologist, developer, or researcher — there's a role for you in bringing accurate AI diagnostics to the world.</p>
+
+    <div class="cta-actions">
+      <a href="#demo" class="btn-primary" style="font-size:1rem;padding:1rem 2.2rem;">
+        Try the Demo
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </a>
+      <a href="mailto:contact@bonenet.ai" class="btn-outline" style="font-size:1rem;padding:1rem 2.2rem;">Contact Us</a>
+    </div>
+
+    <div class="trust-row">
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        99.12% Validated Accuracy
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        Open API Architecture
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        HIPAA-Aware Design
+      </div>
+      <div class="trust-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        Deployable Locally
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Bone<span>Net</span> <span style="color:var(--text3);font-family:var(--font-body);font-size:0.75rem;font-weight:300;">V2</span></div>
+  <div class="footer-copy">© 2025 BoneNet Research. Built with TensorFlow + FastAPI + React.</div>
+  <div class="footer-links">
+    <a href="#problem">Problem</a>
+    <a href="#solution">Solution</a>
+    <a href="#demo">Demo</a>
+    <a href="#">GitHub</a>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const fractures = [
+  { name: "Avulsion", desc: "A fragment of bone is separated from the main mass due to extreme tensile stress, often at ligament or tendon attachment sites. Common in sudden high-force movements such as sprinting or throwing." },
+  { name: "Comminuted", desc: "The bone is shattered into three or more fragments. High-energy trauma such as motor vehicle accidents or falls from height. Requires complex surgical reconstruction." },
+  { name: "Fracture Dislocation", desc: "Concurrent bone fracture and joint dislocation. Severe injury pattern typically involving periarticular fractures. Vascular and nerve damage are common complications." },
+  { name: "Greenstick", desc: "An incomplete fracture where the bone bends and partially breaks. Predominantly seen in children due to the higher elasticity of pediatric bone cortex." },
+  { name: "Hairline", desc: "A thin crack extending through the bone cortex without complete separation. Often caused by repetitive stress or overuse. Commonly missed on initial plain film radiography." },
+  { name: "Impacted", desc: "One bone fragment is driven into another under axial compression force. The bone ends are wedged together, often resulting in shortening of the limb segment." },
+  { name: "Longitudinal", desc: "Fracture line runs parallel to the long axis of the bone. Relatively uncommon. Typically results from indirect twisting or bending forces applied over a long lever arm." },
+  { name: "Oblique", desc: "The fracture line runs at an angle (typically 45°) to the bone's long axis. Unstable fracture pattern prone to displacement. Frequently seen in tibial and fibular shaft injuries." },
+  { name: "Pathological", desc: "A fracture occurring through bone that has been weakened by a pre-existing disease process such as osteoporosis, metastatic cancer, Paget's disease, or osteogenesis imperfecta." },
+  { name: "Spiral", desc: "Helical fracture line wrapping around the bone shaft caused by rotational or torsional forces. Characteristic of high-speed sports injuries. May be associated with child abuse in pediatric cases." }
+];
+
+const models = [
+  { name: "BoneNetV2", type: "Custom CNN (Ours)", acc: 99.12, ours: true },
+  { name: "VGG19", type: "Transfer Learning", acc: 87.5, ours: false },
+  { name: "Xception", type: "Transfer Learning", acc: 85.2, ours: false },
+  { name: "EfficientNetB0", type: "Transfer Learning", acc: 83.8, ours: false },
+  { name: "ResNet50", type: "Transfer Learning", acc: 79.4, ours: false },
+  { name: "MobileNetV2", type: "Transfer Learning", acc: 77.6, ours: false },
+  { name: "InceptionResNetV2", type: "Transfer Learning", acc: 74.3, ours: false },
+  { name: "VGG16", type: "Transfer Learning", acc: 71.2, ours: false },
+  { name: "DenseNet201", type: "Transfer Learning", acc: 68.5, ours: false },
+];
+
+const presets = [
+  { name: "Case A — Tibial Hairline", type: "Hairline Fracture", conf: 97.4, color: "#ff6b35" },
+  { name: "Case B — Radial Head", type: "Comminuted Fracture", conf: 96.1, color: "#ff6b35" },
+  { name: "Case C — Pediatric Wrist", type: "Greenstick Fracture", conf: 98.3, color: "#ff6b35" },
+  { name: "Case D — Distal Femur", type: "Oblique Fracture", conf: 95.7, color: "#ff6b35" },
+  { name: "Case E — Spinal Vertebra", type: "Pathological Fracture", conf: 91.2, color: "#ff9a35" },
+  { name: "Case F — Metacarpal", type: "Spiral Fracture", conf: 94.8, color: "#ff6b35" },
+];
+
+// ── FRACTURE GRID ──
+const grid = document.getElementById('fractureGrid');
+const info = document.getElementById('fractureInfo');
+fractures.forEach((f, i) => {
+  const pill = document.createElement('div');
+  pill.className = 'fracture-pill';
+  pill.innerHTML = `<span class="fp-num">0${i+1}</span><div class="fp-name">${f.name}</div>`;
+  pill.onclick = () => {
+    document.querySelectorAll('.fracture-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    info.innerHTML = `<div class="fi-name">${f.name} Fracture</div><div class="fi-desc">${f.desc}</div>`;
+  };
+  grid.appendChild(pill);
+});
+
+// ── COMPARISON TABLE ──
+const tbody = document.getElementById('compTableBody');
+models.forEach(m => {
+  const bar = Math.round((m.acc / 99.12) * 100);
+  const barColor = m.ours
+    ? 'linear-gradient(90deg,#00d4ff,#00ffb3)'
+    : m.acc > 85 ? 'linear-gradient(90deg,#1a6fff,#2a90ff)'
+    : m.acc > 75 ? '#2a5070' : '#1a3550';
+  tbody.innerHTML += `
+    <tr class="${m.ours ? 'highlight-row' : ''}">
+      <td style="font-weight:${m.ours?'700':'400'};color:${m.ours?'var(--text)':'inherit'}">
+        ${m.ours ? '<span class="crown">👑 </span>' : ''}${m.name}
+      </td>
+      <td>${m.type}</td>
+      <td style="font-family:var(--font-mono);font-weight:600;color:${m.ours?'var(--cyan)':'inherit'}">${m.acc}%</td>
+      <td>
+        <div class="acc-bar-wrap">
+          <div class="acc-bar-bg">
+            <div class="acc-bar" style="width:${bar}%;background:${barColor}"></div>
+          </div>
+          <span class="acc-val">${m.acc}%</span>
+        </div>
+      </td>
+      <td style="font-size:0.75rem;color:${m.ours?'var(--accent)':'var(--text3)'}">
+        ${m.ours ? '↑ Best in class' : `−${(99.12-m.acc).toFixed(2)}%`}
+      </td>
+    </tr>`;
+});
+
+// ── PRESET GRID ──
+const presetGrid = document.getElementById('presetGrid');
+presets.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'feat-card';
+  el.style.cursor = 'pointer';
+  el.innerHTML = `
+    <div style="font-size:1.5rem;margin-bottom:0.8rem;">🦴</div>
+    <div class="feat-title" style="font-size:0.85rem;">${p.name}</div>
+    <div class="feat-desc" style="font-size:0.78rem;margin-top:0.4rem;color:${p.color}">${p.type}</div>
+    <div style="margin-top:0.5rem;font-size:0.72rem;color:var(--text3);font-family:var(--font-mono);">Confidence: ${p.conf}%</div>
+    <button class="btn-primary" style="margin-top:1rem;font-size:0.78rem;padding:0.5rem 1rem;">Analyze →</button>
+  `;
+  el.querySelector('button').onclick = () => runPreset(p);
+  presetGrid.appendChild(el);
+});
+
+function runPreset(p) {
+  switchTab(document.querySelector('.demo-tab'), 'upload');
+  document.querySelector('.demo-tab').click();
+  setTimeout(() => simulateUploadWith(p), 200);
+}
+
+// ── DEMO SIMULATION ──
+const loadingMessages = [
+  "Preprocessing image...",
+  "Normalizing pixel distribution...",
+  "Running BoneNetV2 inference...",
+  "Calculating confidence scores...",
+  "Generating clinical summary..."
+];
+
+function simulateUpload() {
+  const randomPreset = presets[Math.floor(Math.random() * presets.length)];
+  simulateUploadWith(randomPreset);
+}
+
+function simulateUploadWith(p) {
+  const zone = document.getElementById('uploadZone');
+  const loading = document.getElementById('demoLoading');
+  const result = document.getElementById('demoResult');
+  const prompt = document.getElementById('uploadPrompt');
+
+  prompt.style.display = 'none';
+  zone.style.display = 'none';
+  result.classList.remove('show');
+  loading.classList.add('show');
+
+  let msgIdx = 0;
+  const loadingText = document.getElementById('loadingText');
+  const interval = setInterval(() => {
+    if (msgIdx < loadingMessages.length) {
+      loadingText.textContent = loadingMessages[msgIdx++];
+    }
+  }, 500);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    loading.classList.remove('show');
+    result.classList.add('show');
+
+    document.getElementById('resultType').textContent = p.type;
+    document.getElementById('resultType').style.color = p.color;
+    document.getElementById('resultConf').textContent = `Confidence: ${p.conf}% — BoneNetV2`;
+
+    const bars = document.getElementById('resultBars');
+    bars.innerHTML = '';
+    const topFrac = { name: p.type.replace(' Fracture',''), pct: p.conf };
+    const others = [
+      { name: 'Oblique', pct: (100-p.conf)*0.3 },
+      { name: 'Spiral', pct: (100-p.conf)*0.2 },
+      { name: 'Hairline', pct: (100-p.conf)*0.1 }
+    ].filter(o => o.name !== topFrac.name);
+
+    [topFrac, ...others].forEach(item => {
+      bars.innerHTML += `<div class="conf-row" style="margin-bottom:0.4rem;">
+        <span class="conf-name" style="font-size:0.7rem;width:100px;text-align:right;font-family:var(--font-mono);color:var(--text2)">${item.name}</span>
+        <div class="conf-bar-bg" style="flex:1;height:5px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;margin:0 0.6rem">
+          <div class="conf-bar" style="height:100%;border-radius:10px;width:${item.pct}%;background:${item.pct>50?'linear-gradient(90deg,#ff6b35,#ff9965)':'#2a5070'}"></div>
+        </div>
+        <span style="font-size:0.65rem;color:var(--text3);font-family:var(--font-mono);width:40px">${item.pct.toFixed(1)}%</span>
+      </div>`;
+    });
+
+    document.getElementById('resultRec').innerHTML = `<strong>${p.type} Detected</strong><br><br>
+      AI classification confidence: <strong style="color:var(--accent)">${p.conf}%</strong>. 
+      This result should be reviewed by a qualified radiologist before clinical action. 
+      BoneNetV2 analysis completed in under 1 second.
+      <br><br><em style="color:var(--text3);font-size:0.78rem;">Recommend: Orthopedic or radiological specialist review. Document findings in patient record.</em>`;
+
+    // Reset button
+    result.innerHTML = result.innerHTML; // re-render (keep below)
+    const resetBtn = document.createElement('div');
+    resetBtn.style = 'grid-column:1/-1;text-align:center;margin-top:1rem;';
+    resetBtn.innerHTML = `<button class="btn-outline" onclick="resetDemo()">← Analyze Another</button>`;
+    result.appendChild(resetBtn);
+  }, 2800);
+}
+
+function resetDemo() {
+  document.getElementById('uploadZone').style.display = '';
+  document.getElementById('uploadPrompt').style.display = '';
+  document.getElementById('demoResult').classList.remove('show');
+  document.getElementById('demoLoading').classList.remove('show');
+}
+
+// ── TAB SWITCHING ──
+function switchTab(btn, id) {
+  document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.demo-panel').forEach(p => p.classList.remove('active'));
+  const tabs = document.querySelectorAll('.demo-tab');
+  const tabMap = {upload:0, preset:1, api:2};
+  tabs[tabMap[id]].classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .tl-item, .ec-step').forEach(el => observer.observe(el));
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── COUNT UP ──
+function countUp(el) {
+  const target = parseFloat(el.dataset.target);
+  const suffix = el.dataset.suffix || '';
+  const duration = 2000;
+  const steps = 60;
+  let current = 0;
+  const increment = target / steps;
+  const timer = setInterval(() => {
+    current = Math.min(current + increment, target);
+    el.textContent = (Number.isInteger(target) ? Math.round(current) : current.toFixed(2)) + suffix;
+    if (current >= target) clearInterval(timer);
+  }, duration / steps);
+}
+
+const countObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.count-up').forEach(countUp);
+      countObserver.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+countObserver.observe(document.querySelector('.hero-stat-row'));
+
+// ── STAGGER EC STEPS ──
+setTimeout(() => {
+  document.querySelectorAll('.ec-step').forEach((el, i) => {
+    setTimeout(() => el.classList.add('visible'), i * 300 + 800);
+  });
+}, 500);
+</script>
+</body>
+</html>
